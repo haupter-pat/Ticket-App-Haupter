@@ -90,9 +90,10 @@ tickets.unshift({
 id:Date.now(),
 title,
 desc,
+owner: document.getElementById("owner").value,
+dueDate: document.getElementById("dueDate").value,
 status:"Offen"
 });
-
 save();
 }
 
