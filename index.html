@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Home Ticket System</title>
+
+<link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#2563eb">
+
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tickets">
+
+<style>
+body{
+font-family:Arial,sans-serif;
+margin:0;
+padding:20px;
+background:#f4f4f4;
+}
+h1{
+color:#2563eb;
+}
+.card{
+background:white;
+padding:15px;
+margin-bottom:10px;
+border-radius:10px;
+}
+input,textarea,select{
+width:100%;
+padding:10px;
+margin:5px 0;
+}
+button{
+background:#2563eb;
+color:white;
+border:none;
+padding:12px;
+border-radius:6px;
+width:100%;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏠 Home Ticket System</h1>
+
+<div class="card">
+<input id="title" placeholder="Titel">
+<textarea id="desc" placeholder="Beschreibung"></textarea>
+
+<select id="priority">
+<option>Niedrig</option>
+<option>Mittel</option>
+<option>Hoch</option>
+</select>
+
+<button onclick="addTicket()">Ticket anlegen</button>
+</div>
+
+<div id="tickets"></div>
+
+<script>
+
+let tickets=
+JSON.parse(localStorage.getItem("tickets")) || [];
+
+function save(){
+localStorage.setItem("tickets",
+JSON.stringify(tickets));
+render();
+}
+
+function addTicket(){
+
+const title=
+document.getElementById("title").value;
+
+const desc=
+document.getElementById("desc").value;
+
+tickets.unshift({
+id:Date.now(),
+title,
+desc,
+status:"Offen"
+});
+
+save();
+}
+
+function done(id){
+
+tickets=tickets.map(t=>{
+
+if(t.id===id){
+t.status="Erledigt";
+}
+
+return t;
+});
+
+save();
+}
+
+function render(){
+
+let html="";
+
+tickets.forEach(t=>{
+
+html+=`
+<div class="card">
+<h3>${t.title}</h3>
+<p>${t.desc}</p>
+<p>Status: ${t.status}</p>
+
+<button onclick="done(${t.id})">
+Erledigt
+</button>
+</div>
+`;
+});
+
+document.getElementById("tickets").innerHTML=
+html;
+}
+
+render();
+
+if('serviceWorker' in navigator){
+
+navigator.serviceWorker.register(
+'service-worker.js'
+);
+
+}
+
+</script>
+
+</body>
+</html>
